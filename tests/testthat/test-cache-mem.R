@@ -289,3 +289,76 @@ test_that("Cache doesn't shrink smaller than INITIAL_SIZE", {
   expect_length(e$key_, e$INITIAL_SIZE)
   expect_length(e$value_, e$INITIAL_SIZE)
 })
+
+
+test_that("cache_mem: NULL values do not corrupt the store", {
+  # Regression test: an earlier implementation used `value_[[idx]] <- value`,
+  # which deletes the list element (and shifts the ones after it) when the
+  # value is NULL, so unrelated keys started returning the wrong values.
+  # This test would pass in unfixed version if m <- cache_disk(tempfile())
+  m <- cache_mem()
+  m$set("a", 1)
+  m$set("b", 2)
+  m$set("c", 3)
+  m$set("d", 4)
+
+  # This caused corruption
+  m$set("b", NULL)
+
+  # Following lines (except first) fail before fix
+  expect_identical(m$get("a"), 1)
+  expect_null(m$get("b"))
+  expect_identical(m$get("c"), 3)
+  expect_identical(m$get("d"), 4)
+
+  # Set should have these four keys
+  expect_identical(m$size(), 4L)
+  expect_setequal(m$keys(), c("a", "b", "c", "d"))
+
+  # Setting a fresh key to NULL, then reading the keys around it.
+  m$set("e", NULL)
+  expect_null(m$get("e"))
+  expect_identical(m$get("a"), 1)
+  expect_identical(m$get("c"), 3)
+  expect_identical(m$size(), 5L)
+
+  # A NULL value is a hit, not a miss.
+  expect_false(is.key_missing(m$get("b")))
+  expect_true(m$exists("b"))
+
+  m$remove("b")
+  expect_false(m$exists("b"))
+  expect_true(is.key_missing(m$get("b")))
+  expect_identical(m$get("c"), 3)
+
+  # Same, with size-based pruning enabled (which exercises the size bookkeeping
+  # path in set()).
+  m <- cache_mem(max_size = 1e6)
+  m$set("a", 1)
+  m$set("b", NULL)
+  m$set("c", 3)
+  expect_identical(m$get("a"), 1)
+  expect_null(m$get("b"))
+  expect_identical(m$get("c"), 3)
+})
+
+
+test_that("cache_mem and cache_disk agree about NULL values", {
+  # A layered cache mixes the two, so they must not disagree.
+  d <- cache_disk()
+  on.exit(d$destroy(), add = TRUE)
+  m <- cache_mem()
+
+  for (cache in list(m, d)) {
+    cache$set("a", 1)
+    cache$set("b", 2)
+    cache$set("c", 3)
+    cache$set("b", NULL)
+  }
+
+  expect_identical(m$get("a"), d$get("a"))
+  expect_identical(m$get("b"), d$get("b"))
+  expect_identical(m$get("c"), d$get("c"))
+  expect_identical(m$exists("b"), d$exists("b"))
+  expect_setequal(m$keys(), d$keys())
+})
