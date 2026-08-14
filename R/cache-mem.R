@@ -324,7 +324,11 @@ cache_mem <- function(
     }
 
     key_  [new_idx]   <<- key
-    value_[[new_idx]] <<- value
+    # Note the single brackets and list():
+    #   `value_[[new_idx]] <- value`
+    # would _delete_ the list element (and shift every element after it)
+    # when `value` is NULL, instead of storing a NULL.
+    value_[new_idx]   <<- list(value)
     size_ [new_idx]   <<- size
     mtime_[new_idx]   <<- time
     atime_[new_idx]   <<- time
@@ -494,7 +498,15 @@ cache_mem <- function(
         # Add new entry to end. Fast on R 3.4 and above, slow on older versions.
         key_idx_map_$set(key, last_idx_)
         key_  [last_idx_]   <<- key
-        value_[[last_idx_]] <<- value_[[idx]]
+        # Note the single brackets on both sides, as in set():
+        # If the entry being moved is a regular object, assigning a sliced list
+        # containing it to another slice is equivalent to assigning the object
+        # itself to that place in the list. However, if the entry
+        # being moved holds a NULL, `value_[[last_idx_]] <<- value_[[idx]]`
+        # would _delete_ the destination element instead of storing the NULL,
+        # leaving value_ one shorter than the vectors beside it.
+        value_[last_idx_]   <<- value_[idx]
+        value_[last_idx_]   <<- value_[idx]
         size_ [last_idx_]   <<- size_ [idx]
         mtime_[last_idx_]   <<- mtime_[idx]
         atime_[last_idx_]   <<- time
