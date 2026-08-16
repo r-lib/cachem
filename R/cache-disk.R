@@ -271,7 +271,8 @@ cache_disk <- function(
           ref_object <<- TRUE
           unlink(temp_file)
         })
-        temp_file <- paste0(file, "-temp-", random_hex(16))
+        temp_file <- tempfile(paste0(basename(file), "-temp-", basename(tempdir())),
+                              tmpdir = dirname(file))
         saveRDS(value, file = temp_file,
           refhook = function(x) {
             ref_object <<- TRUE
