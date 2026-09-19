@@ -36,7 +36,7 @@
 #'   [tryCatch()] to gracefully handle missing keys.
 #'
 #'
-#'   @section Cache pruning:
+#' @section Cache pruning:
 #'
 #'   Cache pruning occurs when `set()` is called, or it can be invoked manually
 #'   by calling `prune()`.

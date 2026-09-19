@@ -77,8 +77,9 @@ time there is a cache miss. A quosure (from the rlang package) can be used.
 
 If you use this, the code that calls \code{get()} should be wrapped with
 \code{\link[=tryCatch]{tryCatch()}} to gracefully handle missing keys.
+}
 
-@section Cache pruning:
+\section{Cache pruning}{
 
 Cache pruning occurs when \code{set()} is called, or it can be invoked manually
 by calling \code{prune()}.
