@@ -77,7 +77,7 @@
 #'
 #' @section Methods:
 #'
-#'  A disk cache object has the following methods:
+#'  A memory cache object has the following methods:
 #'
 #'   \describe{
 #'     \item{`get(key, missing)`}{
@@ -106,10 +106,6 @@
 #'     }
 #'     \item{`reset()`}{
 #'       Clears all objects from the cache.
-#'     }
-#'     \item{`destroy()`}{
-#'       Clears all objects in the cache, and removes the cache directory from
-#'       disk.
 #'     }
 #'     \item{`prune()`}{
 #'       Prunes the cache, using the parameters specified by `max_size`,

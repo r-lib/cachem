@@ -123,7 +123,7 @@ First-in-first-out. The oldest objects will be removed.
 \section{Methods}{
 
 
-A disk cache object has the following methods:
+A memory cache object has the following methods:
 
 \describe{
 \item{\code{get(key, missing)}}{
@@ -152,10 +152,6 @@ Returns a character vector of all keys currently in the cache.
 }
 \item{\code{reset()}}{
 Clears all objects from the cache.
-}
-\item{\code{destroy()}}{
-Clears all objects in the cache, and removes the cache directory from
-disk.
 }
 \item{\code{prune()}}{
 Prunes the cache, using the parameters specified by \code{max_size},

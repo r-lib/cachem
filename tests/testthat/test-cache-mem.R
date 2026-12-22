@@ -289,3 +289,22 @@ test_that("Cache doesn't shrink smaller than INITIAL_SIZE", {
   expect_length(e$key_, e$INITIAL_SIZE)
   expect_length(e$value_, e$INITIAL_SIZE)
 })
+
+test_that("cache_mem Methods documentation refers to memory cache, not disk cache", {
+  rd_path <- testthat::test_path("..", "..", "man", "cache_mem.Rd")
+  if (file.exists(rd_path)) {
+    rd <- tools::parse_Rd(rd_path)
+  } else {
+    rd <- tools::Rd_db("cachem")[["cache_mem.Rd"]]
+  }
+  methods_sec <- Filter(
+    function(x) identical(attr(x, "Rd_tag"), "\\section") &&
+      identical(paste(unlist(x[[1]]), collapse = ""), "Methods"),
+    rd
+  )
+  expect_length(methods_sec, 1L)
+  methods_txt <- paste(unlist(methods_sec[[1]][[2]]), collapse = "")
+  expect_match(methods_txt, "A memory cache object has the following methods:")
+  expect_false(grepl("disk", methods_txt, ignore.case = TRUE))
+  expect_false(grepl("destroy", methods_txt, fixed = TRUE))
+})
